@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>电商购物行为流程图</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Noto+Sans+SC:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      font-family: 'Noto Sans SC', 'Inter', sans-serif;
+      background: #0d1b2a;
+      min-height: 100vh;
+      padding: 40px 24px 60px;
+      color: #e8eaf0;
+    }
+
+    .container { max-width: 1100px; margin: 0 auto; }
+
+    /* ── Header ── */
+    .header {
+      text-align: center;
+      margin-bottom: 52px;
+    }
+    .header-kicker {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: #64b5f6;
+      background: rgba(100,181,246,0.12);
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 16px;
+      border: 1px solid rgba(100,181,246,0.25);
+    }
+    .header h1 {
+      font-size: 36px;
+      font-weight: 800;
+      letter-spacing: -1px;
+      background: linear-gradient(135deg, #ffffff 30%, #90caf9);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+    .header p { font-size: 15px; color: #7986a0; font-weight: 300; }
+    .header-divider {
+      width: 60px; height: 3px;
+      background: linear-gradient(90deg, #2196F3, #7C4DFF);
+      border-radius: 2px;
+      margin: 20px auto 0;
+    }
+
+    /* ── Swimlane Container ── */
+    .swimlane-wrap {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      overflow: hidden;
+      box-shadow: 0 8px 48px rgba(0,0,0,0.4);
+    }
+
+    /* lane headers */
+    .lane-headers {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      border-bottom: 1px solid rgba(255,255,255,0.08);
+    }
+    .lane-header {
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .lane-header:not(:last-child) { border-right: 1px solid rgba(255,255,255,0.06); }
+    .lane-header-user   { background: rgba(33,150,243,0.08); }
+    .lane-header-system { background: rgba(124,77,255,0.08); }
+    .lane-header-merchant { background: rgba(0,200,83,0.08); }
+
+    .lane-icon {
+      width: 44px; height: 44px; border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px;
+    }
+    .lane-icon-user     { background: rgba(33,150,243,0.2); }
+    .lane-icon-system   { background: rgba(124,77,255,0.2); }
+    .lane-icon-merchant { background: rgba(0,200,83,0.2); }
+
+    .lane-label {
+      font-size: 14px; font-weight: 700;
+    }
+    .lane-label-user     { color: #64b5f6; }
+    .lane-label-system   { color: #b39ddb; }
+    .lane-label-merchant { color: #69f0ae; }
+    .lane-sublabel { font-size: 11px; color: #506070; }
+
+    /* lane body */
+    .lane-body {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      min-height: 560px;
+      position: relative;
+    }
+    .lane-col {
+      padding: 32px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+      position: relative;
+    }
+    .lane-col:not(:last-child) {
+      border-right: 1px dashed rgba(255,255,255,0.06);
+    }
+
+    /* step nodes */
+    .node {
+      width: 100%;
+      max-width: 240px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 14px;
+      padding: 16px 18px;
+      position: relative;
+      transition: all 0.3s ease;
+      cursor: default;
+    }
+    .node:hover {
+      transform: translateY(-3px);
+      background: rgba(255,255,255,0.09);
+    }
+    .node-num {
+      display: inline-flex;
+      align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 8px;
+      font-size: 12px; font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .node-title { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 5px; }
+    .node-desc  { font-size: 12px; color: #7986a0; line-height: 1.5; }
+
+    /* node colors */
+    .node-blue   { border: 1px solid rgba(33,150,243,0.35); }
+    .node-blue   .node-num { background: rgba(33,150,243,0.2); color: #64b5f6; }
+    .node-blue   .node-title { color: #90caf9; }
+
+    .node-purple { border: 1px solid rgba(124,77,255,0.35); }
+    .node-purple .node-num { background: rgba(124,77,255,0.2); color: #ce93d8; }
+    .node-purple .node-title { color: #ce93d8; }
+
+    .node-green  { border: 1px solid rgba(0,200,83,0.35); }
+    .node-green  .node-num { background: rgba(0,200,83,0.2); color: #69f0ae; }
+    .node-green  .node-title { color: #69f0ae; }
+
+    /* vertical connectors within a lane */
+    .v-conn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 36px;
+      gap: 0;
+    }
+    .v-conn-line {
+      width: 1.5px; flex: 1;
+    }
+    .v-conn-arrow {
+      width: 0; height: 0;
+      border-left: 5px solid transparent;
+      border-right: 5px solid transparent;
+    }
+    .v-conn-blue .v-conn-line   { background: rgba(33,150,243,0.4); }
+    .v-conn-blue .v-conn-arrow  { border-top: 7px solid rgba(33,150,243,0.6); }
+    .v-conn-purple .v-conn-line { background: rgba(124,77,255,0.4); }
+    .v-conn-purple .v-conn-arrow{ border-top: 7px solid rgba(124,77,255,0.6); }
+    .v-conn-green .v-conn-line  { background: rgba(0,200,83,0.4); }
+    .v-conn-green .v-conn-arrow { border-top: 7px solid rgba(0,200,83,0.6); }
+
+    /* cross-lane arrows (SVG overlay) */
+    .arrows-overlay {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+    }
+
+    /* spacer */
+    .spacer { flex: 1; }
+
+    /* ── Summary Cards ── */
+    .summary {
+      margin-top: 40px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .summary-card {
+      background: rgba(255,255,255,0.04);
+      border-radius: 16px;
+      padding: 22px 20px;
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: all 0.3s ease;
+    }
+    .summary-card:hover {
+      background: rgba(255,255,255,0.07);
+      transform: translateY(-2px);
+    }
+    .summary-card-header {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 14px;
+    }
+    .summary-dot {
+      width: 8px; height: 8px; border-radius: 50%;
+    }
+    .summary-card-title { font-size: 13px; font-weight: 700; }
+    .summary-list { list-style: none; }
+    .summary-list li {
+      font-size: 12px; color: #7986a0;
+      padding: 5px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.5;
+      display: flex; gap: 7px;
+    }
+    .summary-list li:last-child { border-bottom: none; }
+    .summary-list li::before { content: '▸'; font-size: 10px; margin-top: 1px; flex-shrink: 0; }
+    .sum-blue   .summary-dot { background: #2196F3; }
+    .sum-blue   .summary-card-title { color: #64b5f6; }
+    .sum-blue   .summary-list li::before { color: #2196F3; }
+    .sum-purple .summary-dot { background: #7C4DFF; }
+    .sum-purple .summary-card-title { color: #b39ddb; }
+    .sum-purple .summary-list li::before { color: #7C4DFF; }
+    .sum-green  .summary-dot { background: #00C853; }
+    .sum-green  .summary-card-title { color: #69f0ae; }
+    .sum-green  .summary-list li::before { color: #00C853; }
+
+    /* step 2 rows — second grid */
+    .summary2 {
+      margin-top: 16px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .sum-pink   .summary-dot { background: #E91E8C; }
+    .sum-pink   .summary-card-title { color: #f48fb1; }
+    .sum-pink   .summary-list li::before { color: #E91E8C; }
+    .sum-teal   .summary-dot { background: #00BCD4; }
+    .sum-teal   .summary-card-title { color: #80deea; }
+    .sum-teal   .summary-list li::before { color: #00BCD4; }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 12px;
+      color: #3a4a5e;
+    }
+    .footer span {
+      background: linear-gradient(135deg, #2196F3, #7C4DFF);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-weight: 600;
+    }
+
+    /* animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .node { animation: fadeIn 0.4s ease both; }
+    .lane-col:nth-child(1) .node:nth-child(1) { animation-delay: 0.05s; }
+    .lane-col:nth-child(1) .node:nth-child(3) { animation-delay: 0.15s; }
+    .lane-col:nth-child(2) .node:nth-child(1) { animation-delay: 0.1s; }
+    .lane-col:nth-child(2) .node:nth-child(3) { animation-delay: 0.2s; }
+    .lane-col:nth-child(3) .node:nth-child(1) { animation-delay: 0.25s; }
+  </style>
+</head>
+<body>
+<div class="container">
+
+  <!-- Header -->
+  <div class="header">
+    <div class="header-kicker">E-Commerce Flow</div>
+    <h1>电商购物行为流程</h1>
+    <p>用户 · 系统 · 商家 三方协作全链路</p>
+    <div class="header-divider"></div>
+  </div>
+
+  <!-- Swimlane -->
+  <div class="swimlane-wrap">
+    <!-- Lane Headers -->
+    <div class="lane-headers">
+      <div class="lane-header lane-header-user">
+        <div class="lane-icon lane-icon-user">👤</div>
+        <div class="lane-label lane-label-user">用户</div>
+        <div class="lane-sublabel">App 端操作</div>
+      </div>
+      <div class="lane-header lane-header-system">
+        <div class="lane-icon lane-icon-system">⚙️</div>
+        <div class="lane-label lane-label-system">系统</div>
+        <div class="lane-sublabel">平台自动处理</div>
+      </div>
+      <div class="lane-header lane-header-merchant">
+        <div class="lane-icon lane-icon-merchant">🏪</div>
+        <div class="lane-label lane-label-merchant">商家</div>
+        <div class="lane-sublabel">后台管理</div>
+      </div>
+    </div>
+
+    <!-- Lane Body -->
+    <div class="lane-body">
+
+      <!-- User column -->
+      <div class="lane-col">
+        <div class="node node-blue">
+          <div class="node-num">1</div>
+          <div class="node-title">搜索商品</div>
+          <div class="node-desc">打开 App，输入关键词，筛选目标商品</div>
+        </div>
+        <div class="v-conn v-conn-blue">
+          <div class="v-conn-line"></div>
+          <div class="v-conn-arrow"></div>
+        </div>
+        <div class="node node-blue">
+          <div class="node-num">2</div>
+          <div class="node-title">加入购物车</div>
+          <div class="node-desc">查看详情，选规格，加入购物车</div>
+        </div>
+        <div class="v-conn v-conn-blue">
+          <div class="v-conn-line"></div>
+          <div class="v-conn-arrow"></div>
+        </div>
+        <div class="node node-blue">
+          <div class="node-num">3</div>
+          <div class="node-title">选择优惠 & 支付方式</div>
+          <div class="node-desc">进结算页，选券，确认支付渠道</div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <!-- System column -->
+      <div class="lane-col">
+        <div style="height:200px"></div>
+        <div class="node node-purple">
+          <div class="node-num">4</div>
+          <div class="node-title">生成订单 & 扣款</div>
+          <div class="node-desc">创建订单号，调支付接口完成扣款</div>
+        </div>
+        <div class="v-conn v-conn-purple">
+          <div class="v-conn-line"></div>
+          <div class="v-conn-arrow"></div>
+        </div>
+        <div class="node node-purple">
+          <div class="node-num">📣</div>
+          <div class="node-title">推送通知商家</div>
+          <div class="node-desc">实时消息/短信，触达商家后台</div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <!-- Merchant column -->
+      <div class="lane-col">
+        <div style="height:360px"></div>
+        <div class="node node-green">
+          <div class="node-num">5</div>
+          <div class="node-title">确认订单 & 发货单</div>
+          <div class="node-desc">核实订单，录入快递，生成发货单</div>
+        </div>
+        <div class="spacer"></div>
+      </div>
+
+      <!-- SVG cross-lane arrows -->
+      <svg class="arrows-overlay" viewBox="0 0 1100 560" preserveAspectRatio="none">
+        <!-- User step3 → System step4: arrow crossing from col1 to col2 -->
+        <defs>
+          <marker id="arrowBlue" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="rgba(33,150,243,0.7)"/>
+          </marker>
+          <marker id="arrowPurple" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="rgba(124,77,255,0.7)"/>
+          </marker>
+        </defs>
+        <!-- Step 3 (user) → Step 4 (system): ~y=340 -->
+        <path d="M 357,340 Q 440,340 450,310 Q 460,290 480,290"
+              fill="none" stroke="rgba(33,150,243,0.5)" stroke-width="1.5"
+              stroke-dasharray="5,3" marker-end="url(#arrowBlue)"/>
+        <!-- System notify → Merchant step 5: ~y=440 -->
+        <path d="M 720,440 Q 800,440 810,420 Q 820,400 840,400"
+              fill="none" stroke="rgba(124,77,255,0.5)" stroke-width="1.5"
+              stroke-dasharray="5,3" marker-end="url(#arrowPurple)"/>
+      </svg>
+
+    </div>
+  </div>
+
+  <!-- Summary Cards row 1 -->
+  <div class="summary">
+    <div class="summary-card sum-blue">
+      <div class="summary-card-header">
+        <div class="summary-dot"></div>
+        <div class="summary-card-title">🔍 步骤1 — 搜索商品</div>
+      </div>
+      <ul class="summary-list">
+        <li>关键词 / 分类 / 扫码多入口</li>
+        <li>系统排序推荐结果</li>
+        <li>筛选价格、评分、品牌</li>
+      </ul>
+    </div>
+    <div class="summary-card sum-blue">
+      <div class="summary-card-header">
+        <div class="summary-dot"></div>
+        <div class="summary-card-title">🛒 步骤2 — 加入购物车</div>
+      </div>
+      <ul class="summary-list">
+        <li>查看详情页、买家秀与评价</li>
+        <li>选颜色、尺码等规格属性</li>
+        <li>加入购物车或立即购买</li>
+      </ul>
+    </div>
+    <div class="summary-card sum-blue">
+      <div class="summary-card-header">
+        <div class="summary-dot"></div>
+        <div class="summary-card-title">🏷️ 步骤3 — 选券 & 支付</div>
+      </div>
+      <ul class="summary-list">
+        <li>系统自动匹配最优优惠券</li>
+        <li>支付宝 / 微信 / 银行卡等</li>
+        <li>确认收货地址与配送时效</li>
+      </ul>
+    </div>
+  </div>
+  <div class="summary2">
+    <div class="summary-card sum-pink">
+      <div class="summary-card-header">
+        <div class="summary-dot"></div>
+        <div class="summary-card-title">⚡ 步骤4 — 提交订单 · 扣款 · 通知</div>
+      </div>
+      <ul class="summary-list">
+        <li>系统生成唯一订单编号</li>
+        <li>调用支付接口完成资金扣划</li>
+        <li>实时推送消息 / 短信通知商家</li>
+      </ul>
+    </div>
+    <div class="summary-card sum-green">
+      <div class="summary-card-header">
+        <div class="summary-dot"></div>
+        <div class="summary-card-title">📦 步骤5 — 商家确认 & 发货</div>
+      </div>
+      <ul class="summary-list">
+        <li>商家在后台核实订单信息</li>
+        <li>录入物流单号，生成发货单</li>
+        <li>系统更新订单状态 → 备货中</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    Generated by <span>小D · DataClaw</span> &nbsp;·&nbsp; 电商购物行为流程图 · 泳道版
+  </div>
+</div>
+</body>
+</html>
